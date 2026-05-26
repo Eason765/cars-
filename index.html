@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>AutoVibe Museum | 沉浸式汽車美學</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@600;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --primary: #00D4FF; --bg: #07080a; --glass: rgba(255, 255, 255, 0.03); }
+        body { background-color: var(--bg); color: white; font-family: 'Inter', sans-serif; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* 九宮格卡片 */
+        .car-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            border-radius: 24px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .car-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+        .img-zoom img { transition: transform 0.8s ease; }
+        .car-card:hover .img-zoom img { transform: scale(1.1); }
+
+        /* Modal 彈出視窗 */
+        .modal {
+            position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+            background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 100;
+        }
+        .modal.open { display: flex; }
+        .modal-container {
+            background: #0f1218; border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 95%; max-width: 1100px; max-height: 90vh; 
+            border-radius: 32px; overflow-y: auto; position: relative;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* 特殊文字 */
+        .glow-text { text-shadow: 0 0 15px rgba(0, 212, 255, 0.6); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="border-b border-white/5 sticky top-0 bg-[#07080a]/90 backdrop-blur-md z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00D4FF] to-[#FF2D00] flex items-center justify-center text-black font-black font-orbitron">AM</div>
+                <span class="font-orbitron font-bold tracking-widest text-lg">AUTOVIBE</span>
+            </div>
+            <div class="text-[10px] font-mono text-gray-500 uppercase tracking-widest hidden sm:block">Digital Gallery 2026</div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 pb-20">
+        <section class="py-20 text-center">
+            <h1 class="font-orbitron text-6xl md:text-8xl font-900 mb-6 italic glow-text">EXHIBITION</h1>
+            <p class="text-gray-400 tracking-[0.5em] text-xs uppercase">點擊卡片探索機械靈魂的深度故事</p>
+        </section>
+
+        <div id="gallery" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+    </main>
+
+    <div id="carModal" class="modal">
+        <div class="modal-container no-scrollbar">
+            <button id="closeModal" class="absolute top-6 right-6 z-50 w-12 h-12 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center text-xl transition-all">✕</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const CARS = [
+            {
+                id: 1, name: "Porsche 911 Carrera", year: 1964, country: "德國", tag: "傳奇之始",
+                img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200",
+                angles: ["https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=400", "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=400"],
+                story: "1964 年，保時捷推出了 911，這款車型不僅定義了後置引擎跑車，更成為了汽車歷史上最長壽且最成功的跑車之一。它那圓潤的燈組與優雅的斜背線條，至今仍是設計界的教科書。",
+                specs: { engine: "2.0L 水平對臥 6 缸", power: "130 hp", topSpeed: "210 km/h", transmission: "5速手排" }
+            },
+            {
+                id: 2, name: "Ferrari F40", year: 1987, country: "義大利", tag: "極致速度",
+                img: "https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=1200",
+                angles: ["https://images.unsplash.com/photo-1614200187524-dc5b8ec221bd?w=400", "https://images.unsplash.com/photo-1594731804116-65494a50d220?w=400"],
+                story: "Ferrari F40 是 Enzo Ferrari 生前最後一部親自監督開發的作品。它是第一台時速突破 200 英里的量產車，全車採用碳纖維與克維拉纖維打造，是一台純粹的街道賽車。",
+                specs: { engine: "2.9L V8 雙渦輪", power: "471 hp", topSpeed: "324 km/h", transmission: "5速手排" }
+            },
+            {
+                id: 3, name: "Lamborghini Countach", year: 1974, country: "義大利", tag: "未來之形",
+                img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1200",
+                angles: ["https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400", "https://images.unsplash.com/photo-1566473065136-ca480ca6440b?w=400"],
+                story: "Countach 的出現徹底顛覆了超跑的樣貌。它那誇張的鍘刀門、楔形車身與如太空船般的造型，在 70 年代看來就像是外星科技降臨地球。",
+                specs: { engine: "4.0L V12", power: "375 hp", topSpeed: "290 km/h", transmission: "5速手排" }
+            },
+            {
+                id: 4, name: "Tesla Roadster", year: 2024, country: "美國", tag: "電能奇蹟",
+                img: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=1200",
+                angles: ["https://images.unsplash.com/photo-1536700503339-1e4b06520771?w=400", "https://images.unsplash.com/photo-1614200171362-793502930263?w=400"],
+                story: "新世代的 Tesla Roadster 以恐怖的性能震撼了車壇，它證明了在電動車時代，0-100 加速不僅能進入 2 秒內，更展現了安靜卻致命的動力美學。",
+                specs: { engine: "三馬達全輪驅動", power: "10,000 Nm (輪上扭力)", topSpeed: "400+ km/h", transmission: "單速固定齒比" }
+            },
+            {
+                id: 5, name: "Nissan Skyline GT-R R34", year: 1999, country: "日本", tag: "JDM 戰神",
+                img: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=1200",
+                angles: ["https://images.unsplash.com/photo-1555626906-fcf10d6851b4?w=400", "https://images.unsplash.com/photo-1603515867140-58079860b09d?w=400"],
+                story: "代號 R34 的 Skyline GT-R 是許多車迷心中的終極信仰。搭載 RB26DETT 引擎與領先時代的 ATTESA E-TS 四驅系統，它在賽道與街頭都是不敗傳奇。",
+                specs: { engine: "2.6L L6 雙渦輪", power: "280 hp (官方數據)", topSpeed: "250 km/h", transmission: "6速手排" }
+            },
+            {
+                id: 6, name: "Mercedes 300SL", year: 1954, country: "德國", tag: "銀箭鷗翼",
+                img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1200",
+                angles: ["https://images.unsplash.com/photo-1627454820516-dc767bcb4d3e?w=400", "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=400"],
+                story: "因為管狀車架的結構限制，設計師突發奇想設計了向上開啟的「鷗翼門」，卻意外創造了世界上最美的工業藝術品。300SL 是當時最速的公路車。",
+                specs: { engine: "3.0L L6 機械增壓", power: "215 hp", topSpeed: "260 km/h", transmission: "4速手排" }
+            },
+            {
+                id: 7, name: "Aston Martin DB5", year: 1963, country: "英國", tag: "情報員座駕",
+                img: "https://images.unsplash.com/photo-1614200187524-dc5b8ec221bd?w=1200",
+                angles: ["https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=400", "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=400"],
+                story: "因《007》電影而聞名全球，DB5 不僅是優雅紳士的代名詞，更展現了英國汽車工藝在奢華與動力之間完美的平衡點。",
+                specs: { engine: "4.0L L6", power: "282 hp", topSpeed: "233 km/h", transmission: "5速手排" }
+            },
+            {
+                id: 8, name: "Chevrolet Corvette C2", year: 1963, country: "美國", tag: "美式靈魂",
+                img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=1200",
+                angles: ["https://images.unsplash.com/photo-1542362567-b05eef327ed5?w=400", "https://images.unsplash.com/photo-1603515867140-58079860b09d?w=400"],
+                story: "被稱為 Sting Ray (魟魚) 的 C2 具有標誌性的分隔式後窗，它是美式肌肉跑車在黃金時代最狂放的表達，展現了無與倫比的機械張力。",
+                specs: { engine: "5.4L V8", power: "360 hp", topSpeed: "220 km/h", transmission: "4速手排" }
+            },
+            {
+                id: 9, name: "Audi e-tron GT", year: 2022, country: "德國", tag: "電競未來",
+                img: "https://images.unsplash.com/photo-1614200171362-793502930263?w=1200",
+                angles: ["https://images.unsplash.com/photo-1614200187524-dc5b8ec221bd?w=400", "https://images.unsplash.com/photo-1606148585844-ca3be188fc8c?w=400"],
+                story: "Audi e-tron GT 證明了純電驅動也能具備感性的線條。這是一台將科技感、速度感與舒適性揉合到極致的現代巨作。",
+                specs: { engine: "雙馬達全輪驅動", power: "522 hp", topSpeed: "245 km/h", transmission: "2速自動變速箱" }
+            }
+        ];
+
+        // 渲染九宮格
+        const gallery = document.getElementById('gallery');
+        CARS.forEach(car => {
+            const card = document.createElement('div');
+            card.className = 'car-card flex flex-col group';
+            card.innerHTML = `
+                <div class="img-zoom h-56">
+                    <img src="${car.img}" alt="${car.name}" class="w-full h-full object-cover">
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="text-[10px] text-[#00D4FF] font-black tracking-widest uppercase">${car.tag}</span>
+                            <h3 class="text-xl font-bold font-orbitron mt-1">${car.name}</h3>
+                        </div>
+                        <span class="text-xs font-mono text-gray-600 bg-white/5 px-2 py-1 rounded">${car.year}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-gray-500 uppercase tracking-widest">
+                        <span>${car.country}</span>
+                    </div>
+                </div>
+            `;
+            card.onclick = () => openModal(car);
+            gallery.appendChild(card);
+        });
+
+        // 打開 Modal
+        function openModal(car) {
+            const modal = document.getElementById('carModal');
+            const body = document.getElementById('modalBody');
+            
+            body.innerHTML = `
+                <div class="flex flex-col lg:flex-row">
+                    <div class="lg:w-1/2">
+                        <div class="h-[400px] lg:h-[500px]">
+                            <img src="${car.img}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 p-8">
+                            <img src="${car.angles[0]}" class="rounded-xl border border-white/10 hover:border-cyan-500 transition-all cursor-crosshair">
+                            <img src="${car.angles[1]}" class="rounded-xl border border-white/10 hover:border-cyan-500 transition-all cursor-crosshair">
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2 p-8 lg:p-16">
+                        <span class="text-[#00D4FF] font-bold tracking-[0.3em] uppercase text-xs">${car.country} · ${car.year}</span>
+                        <h2 class="text-5xl font-black font-orbitron italic glow-text mb-8 mt-2">${car.name}</h2>
+                        
+                        <div class="mb-10">
+                            <h4 class="text-gray-500 text-xs uppercase tracking-widest mb-4">歷史傳奇 / Story</h4>
+                            <p class="text-gray-300 leading-relaxed text-lg font-light">${car.story}</p>
+                        </div>
+
+                        <div>
+                            <h4 class="text-gray-500 text-xs uppercase tracking-widest mb-4">技術規格 / Specs</h4>
+                            <div class="grid grid-cols-2 gap-y-6">
+                                <div><p class="text-[10px] text-gray-600 uppercase">引擎配置</p><p class="text-sm font-bold font-mono">${car.specs.engine}</p></div>
+                                <div><p class="text-[10px] text-gray-600 uppercase">輸出功率</p><p class="text-sm font-bold font-mono">${car.specs.power}</p></div>
+                                <div><p class="text-[10px] text-gray-600 uppercase">最高時速</p><p class="text-sm font-bold font-mono">${car.specs.topSpeed}</p></div>
+                                <div><p class="text-[10px] text-gray-600 uppercase">傳動系統</p><p class="text-sm font-bold font-mono">${car.specs.transmission}</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 關閉 Modal
+        document.getElementById('closeModal').onclick = () => {
+            document.getElementById('carModal').classList.remove('open');
+            document.body.style.overflow = 'auto';
+        };
+
+        window.onclick = (e) => {
+            if (e.target.id === 'carModal') document.getElementById('closeModal').onclick();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[
+  {"name":"Ferrari F8 Tributo","year":2020,"country":"Italy","tag":"V12 的咆哮","img":"https://images.unsplash.com/photo-1549924231-f129b911e442?auto=format&fit=crop&w=1400&q=60","desc":"極速超跑，雕塑般的車身與賽道靈魂。"},
+  {"name":"Porsche 911 (1965)","year":1965,"country":"Germany","tag":"經典之姿","img":"https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1400&q=60","desc":"保有原始風貌的經典 911。"},
+  {"name":"Nissan Skyline GT-R","year":1999,"country":"Japan","tag":"賽道傳奇","img":"https://images.unsplash.com/photo-1517949908113-23b0f3b8d3c6?auto=format&fit=crop&w=1400&q=60","desc":"日本性能車的代表作。"},
+  {"name":"Tesla Model S Plaid","year":2022,"country":"USA","tag":"電動速度","img":"https://images.unsplash.com/photo-1510130387422-82bed34b2497?auto=format&fit=crop&w=1400&q=60","desc":"電動車的高性能示範。"},
+  {"name":"Aston Martin DB5","year":1964,"country":"UK","tag":"英倫雅致","img":"https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=60","desc":"電影中的英倫紳士。"},
+  {"name":"Lamborghini Aventador","year":2019,"country":"Italy","tag":"刃之美學","img":"https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=1400&q=60","desc":"極致鋒利的外型與 V12 動力。"},
+  {"name":"Ford GT (2005)","year":2005,"country":"USA","tag":"賽道復刻","img":"https://images.unsplash.com/photo-1549921296-3e5d9b1b5b17?auto=format&fit=crop&w=1400&q=60","desc":"致敬經典賽車的現代化版本。"},
+  {"name":"Jaguar E-Type","year":1961,"country":"UK","tag":"雕刻般線條","img":"https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=1400&q=60","desc":"60 年代的設計代表。"},
+  {"name":"Bugatti Veyron","year":2005,"country":"France","tag":"速度極限","img":"https://images.unsplash.com/photo-1511914265879-1161c3b8b3f8?auto=format&fit=crop&w=1400&q=60","desc":"曾經最快的量產超跑。"}
+]
